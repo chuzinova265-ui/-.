@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверяемые безударные гласные - Образовательная игра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        :root {
+            --primary-blue: #1a5f7a;
+            --secondary-blue: #57c5b6;
+            --light-blue: #a0f1ea;
+            --accent-yellow: #ffd166;
+            --accent-pink: #ff8ba7;
+            --accent-purple: #c8a2c8;
+            --text-dark: #1a1a2e;
+            --text-light: #ffffff;
+            --success-green: #4CAF50;
+            --error-red: #f44336;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a0f1ea 0%, #57c5b6 50%, #1a5f7a 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            text-shadow: 3px 3px 0 var(--accent-yellow);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            line-height: 1.4;
+        }
+
+        .game-card {
+            background-color: var(--light-blue);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+            position: relative;
+            border: 6px solid var(--secondary-blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 450px;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .counter {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background-color: var(--accent-yellow);
+            padding: 8px 15px;
+            border-radius: 12px;
+            color: var(--text-dark);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-label {
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 8px 15px;
+            border-radius: 12px;
+        }
+
+        .word-container {
+            margin: 20px 0;
+            text-align: center;
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .word {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            letter-spacing: 4px;
+            line-height: 1.2;
+            text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .gap {
+            display: inline-block;
+            width: 60px;
+            height: 80px;
+            border-bottom: 5px dashed var(--primary-blue);
+            margin: 0 5px;
+            vertical-align: middle;
+            position: relative;
+        }
+
+        .letter-in-gap {
+            font-size: 3.5rem;
+            color: var(--success-green);
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+            animation: letterPop 0.5s ease-out;
+        }
+
+        @keyframes letterPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .letters-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .letter-btn {
+            width: 70px;
+            height: 70px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #e6b849, 0 15px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s infinite ease-in-out;
+            animation-delay: calc(var(--i) * 0.2s);
+        }
+
+        .letter-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #e6b849, 0 20px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .letter-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #e6b849, 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .letter-btn.dragging {
+            opacity: 0.7;
+            transform: scale(1.1);
+            z-index: 100;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 10px 0;
+            min-height: 30px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .next-btn {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background-color: var(--accent-pink);
+            color: var(--text-light);
+            border: none;
+            border-radius: 15px;
+            padding: 12px 30px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 8px 0 #e6738f, 0 15px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #e6738f, 0 20px 25px rgba(0, 0, 0, 0.25);
+            background-color: #ff7799;
+        }
+
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #e6738f, 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background-color: var(--light-blue);
+            border-radius: 20px;
+            width: 100%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+            position: relative;
+            border: 6px solid var(--secondary-blue);
+            z-index: 10;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .results-title {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 var(--accent-yellow);
+        }
+
+        .results-message {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            line-height: 1.4;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+        }
+
+        .restart-btn {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background-color: var(--accent-purple);
+            color: var(--text-light);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 40px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b88bb8, 0 15px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #b88bb8, 0 20px 25px rgba(0, 0, 0, 0.25);
+            background-color: #d4a5d4;
+        }
+
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0;
+            animation: starFly 2s ease-out forwards;
+        }
+
+        @keyframes starFly {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) rotate(360deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0;
+            font-size: 2rem;
+        }
+
+        .hint {
+            font-size: 1rem;
+            color: var(--primary-blue);
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px 15px;
+            border-radius: 12px;
+            margin-top: 10px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        /* Адаптивные стили */
+        @media (max-width: 1024px) {
+            h1 { font-size: 2.2rem; }
+            .word { font-size: 3rem; }
+            .letter-btn { width: 65px; height: 65px; font-size: 2rem; }
+            .game-card { padding: 18px; min-height: 420px; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.9rem; }
+            .subtitle { font-size: 1rem; }
+            .word { font-size: 2.8rem; }
+            .gap { width: 55px; height: 70px; }
+            .letter-btn { width: 60px; height: 60px; font-size: 1.8rem; }
+            .game-card { padding: 15px; min-height: 400px; }
+            .counter, .task-label { font-size: 1rem; }
+            .next-btn, .restart-btn { font-size: 1.4rem; padding: 10px 25px; }
+            .results-title { font-size: 2.5rem; }
+            .results-message { font-size: 1.6rem; }
+            .feedback { font-size: 1.3rem; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.6rem; }
+            .subtitle { font-size: 0.9rem; padding: 8px 12px; }
+            .word { font-size: 2.2rem; letter-spacing: 2px; }
+            .gap { width: 40px; height: 55px; }
+            .letter-btn { width: 50px; height: 50px; font-size: 1.6rem; }
+            .game-card { padding: 12px; min-height: 380px; border-width: 5px; }
+            .card-header { flex-direction: column; align-items: center; gap: 8px; }
+            .counter, .task-label { font-size: 0.9rem; padding: 6px 12px; }
+            .next-btn, .restart-btn { font-size: 1.2rem; padding: 8px 20px; }
+            .results-title { font-size: 2rem; }
+            .results-message { font-size: 1.4rem; }
+            .feedback { font-size: 1.2rem; }
+            .hint { font-size: 0.9rem; padding: 6px 12px; }
+        }
+
+        @media (max-width: 360px) {
+            h1 { font-size: 1.4rem; }
+            .word { font-size: 1.9rem; }
+            .gap { width: 35px; height: 50px; }
+            .letter-btn { width: 45px; height: 45px; font-size: 1.5rem; }
+            .letters-container { gap: 8px; }
+            .next-btn, .restart-btn { font-size: 1.1rem; padding: 7px 18px; }
+        }
+
+        @media (min-height: 800px) and (max-width: 1024px) {
+            .game-card { min-height: 500px; }
+            .word-container { margin: 30px 0; }
+        }
+
+        @media (orientation: landscape) and (max-height: 600px) {
+            body { padding: 8px; }
+            .game-card { min-height: 320px; padding: 10px; }
+            .word { font-size: 2.5rem; margin-bottom: 5px; }
+            .word-container { margin: 15px 0; }
+            .letters-container { margin: 10px 0; }
+            .card-header { margin-bottom: 10px; }
+            h1 { font-size: 1.5rem; margin-bottom: 3px; }
+            .subtitle { font-size: 0.8rem; padding: 6px 10px; margin-bottom: 8px; }
+        }
+
+        /* Улучшенная семантика и доступность */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .focus-visible:focus {
+            outline: 3px solid var(--primary-blue);
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Проверяемые безударные гласные буквы</h1>
+            <p class="subtitle">Чтобы проверить безударную гласную, надо подобрать родственное слово, в котором эта гласная станет под ударение.</p>
+            <div class="icons">
+                <span>📖</span>
+                <span>✨</span>
+                <span>🦄</span>
+                <span>👑</span>
+                <span>🎓</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="game-card" id="gameCard">
+                <div class="card-header">
+                    <div class="counter" id="counter">Верных ответов 0 из 50 слов</div>
+                    <div class="task-label">Назови проверочное слово и вставь пропущенную букву</div>
+                </div>
+                
+                <div class="word-container">
+                    <div class="word" id="wordDisplay"></div>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="letters-container" id="lettersContainer">
+                    <!-- Кнопки с буквами будут добавлены через JavaScript -->
+                </div>
+                
+                <button class="next-btn" id="nextBtn" style="display: none;">
+                    <i class="fas fa-arrow-right"></i> Следующее слово
+                </button>
+                
+                <p class="hint">Перетащи букву на пропуск в слове</p>
+            </div>
+            
+            <div class="results-screen" id="resultsScreen">
+                <h2 class="results-title" id="finalTitle"></h2>
+                <div class="results-message" id="finalMessage"></div>
+                <button class="restart-btn" id="restartBtn">
+                    <i class="fas fa-redo"></i> Начать заново
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <div class="stars-container" id="starsContainer"></div>
+
+    <script>
+        // Массив слов с правильными ответами (исправленные проверочные слова)
+        const words = [
+            { word: "Тр_ва", correct: "а", answer: "Трава (травка)" },
+            { word: "_кно", correct: "о", answer: "Окно (окна)" },
+            { word: "м_чи", correct: "я", answer: "Мячи (мяч)" },
+            { word: "ст_лы", correct: "о", answer: "Столы (стол)" },
+            { word: "л_сток", correct: "и", answer: "Листок (лист)" },
+            { word: "гл_зной", correct: "а", answer: "Глазной (глаз)" },
+            { word: "п_лы", correct: "о", answer: "Полы (пол)" },
+            { word: "в_да", correct: "о", answer: "Вода (водный)" },
+            { word: "н_чной", correct: "о", answer: "Ночной (ночь)" },
+            { word: "п_ля", correct: "о", answer: "Поля (поле)" },
+            { word: "з_мля", correct: "е", answer: "Земля (земли)" },
+            { word: "в_дро", correct: "е", answer: "Ведро (вёдра)" },
+            { word: "сн_жок", correct: "е", answer: "Снежок (снег)" },
+            { word: "р_ка", correct: "е", answer: "Река (реки)" },
+            { word: "_зёра", correct: "о", answer: "Озёра (озеро)" },
+            { word: "з_ма", correct: "и", answer: "Зима (зимний)" },
+            { word: "н_га", correct: "о", answer: "Нога (ножка)" },
+            { word: "пр_мой", correct: "я", answer: "Прямой (прямо)" },
+            { word: "л_пить", correct: "е", answer: "Лепить (лепка)" },
+            { word: "др_жать", correct: "о", answer: "Дрожать (дрожь)" },
+            { word: "п_тно", correct: "я", answer: "Пятно (пятна)" },
+            { word: "в_лна", correct: "о", answer: "Волна (волны)" },
+            { word: "м_ря", correct: "о", answer: "Моря (море)" },
+            { word: "ст_кло", correct: "е", answer: "Стекло (стёкла)" },
+            { word: "б_лить", correct: "е", answer: "Белить (белый)" },
+            { word: "б_льной", correct: "о", answer: "Больной (боль)" },
+            { word: "зм_я", correct: "е", answer: "Змея (змеи)" },
+            { word: "к_вёр", correct: "о", answer: "Ковёр (коврики)" },
+            { word: "щ_ка", correct: "е", answer: "Щека (щёчки)" },
+            { word: "б_жать", correct: "е", answer: "Бежать (бег)" },
+            { word: "ст_на", correct: "е", answer: "Стена (стенка)" },
+            { word: "д_машний", correct: "о", answer: "Домашний (дом)" },
+            { word: "т_нцор", correct: "а", answer: "Танцор (танец)" },
+            { word: "б_да", correct: "е", answer: "Беда (беды)" },
+            { word: "м_лки", correct: "е", answer: "Мелки (мел)" },
+            { word: "гр_бной", correct: "и", answer: "Грибной (гриб)" },
+            { word: "д_ждливый", correct: "о", answer: "Дождливый (дождь)" },
+            { word: "кр_чать", correct: "и", answer: "Кричать (крик)" },
+            { word: "п_ёт", correct: "о", answer: "Поёт (пой)" },
+            { word: "хл_ба", correct: "е", answer: "Хлеба (хлеб)" },
+            { word: "в_ренье", correct: "а", answer: "Варенье (варит)" },
+            { word: "н_жи", correct: "о", answer: "Ножи (нож)" },
+            { word: "гн_здо", correct: "е", answer: "Гнездо (гнёздышко)" },
+            { word: "к_тята", correct: "о", answer: "Котята (кот)" },
+            { word: "сл_ны", correct: "о", answer: "Слоны (слон)" },
+            { word: "т_грята", correct: "и", answer: "Тигрята (тигр)" },
+            { word: "з_рно", correct: "е", answer: "Зерно (зёрнышко)" },
+            { word: "св_сток", correct: "и", answer: "Свисток (свист)" },
+            { word: "в_лчата", correct: "о", answer: "Волчата (волк)" },
+            { word: "л_сята", correct: "и", answer: "Лисята (лисы)" }
+        ];
+
+        // Элементы DOM
+        const wordDisplay = document.getElementById('wordDisplay');
+        const lettersContainer = document.getElementById('lettersContainer');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const counter = document.getElementById('counter');
+        const gameCard = document.getElementById('gameCard');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const finalTitle = document.getElementById('finalTitle');
+        const finalMessage = document.getElementById('finalMessage');
+        const restartBtn = document.getElementById('restartBtn');
+        const starsContainer = document.getElementById('starsContainer');
+
+        // Игровые переменные
+        let currentWordIndex = 0;
+        let correctAnswers = 0;
+        let selectedLetter = null;
+        let isDragging = false;
+        let gapElement = null;
+        let hasMadeMistake = false; // Флаг для отслеживания ошибки в текущем слове
+
+        // Буквы для кнопок
+        const letters = ['А', 'О', 'Е', 'И', 'Я'];
+
+        // Инициализация игры
+        function initGame() {
+            currentWordIndex = 0;
+            correctAnswers = 0;
+            updateCounter();
+            showWord(currentWordIndex);
+            createLetterButtons();
+            gameCard.style.display = 'flex';
+            resultsScreen.style.display = 'none';
+            feedback.textContent = '';
+            nextBtn.style.display = 'none';
+            hasMadeMistake = false;
+        }
+
+        // Показать текущее слово
+        function showWord(index) {
+            const wordObj = words[index];
+            const wordWithGap = wordObj.word;
+            
+            // Сброс флага ошибки для нового слова
+            hasMadeMistake = false;
+            
+            // Создаем отображение слова с пропуском
+            wordDisplay.innerHTML = '';
+            
+            for (let i = 0; i < wordWithGap.length; i++) {
+                const char = wordWithGap[i];
+                
+                if (char === '_') {
+                    const gap = document.createElement('span');
+                    gap.className = 'gap';
+                    gap.dataset.index = i;
+                    gap.addEventListener('click', () => placeLetterInGap(gap));
+                    gap.addEventListener('dragover', allowDrop);
+                    gap.addEventListener('drop', (e) => dropLetter(e, gap));
+                    wordDisplay.appendChild(gap);
+                    gapElement = gap;
+                } else {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    wordDisplay.appendChild(span);
+                }
+            }
+        }
+
+        // Создать кнопки с буквами
+        function createLetterButtons() {
+            lettersContainer.innerHTML = '';
+            
+            // Перемешиваем буквы для разнообразия
+            const shuffledLetters = [...letters].sort(() => Math.random() - 0.5);
+            
+            shuffledLetters.forEach((letter, index) => {
+                const button = document.createElement('button');
+                button.className = 'letter-btn focus-visible';
+                button.textContent = letter;
+                button.dataset.letter = letter.toLowerCase();
+                button.style.setProperty('--i', index);
+                
+                // Добавляем обработчики для перетаскивания
+                button.setAttribute('draggable', 'true');
+                button.addEventListener('dragstart', dragStart);
+                button.addEventListener('dragend', dragEnd);
+                
+                // Добавляем обработчики для клика
+                button.addEventListener('click', () => selectLetter(button));
+                
+                // Добавляем обработчики для сенсорных устройств
+                button.addEventListener('touchstart', touchStart, {passive: false});
+                button.addEventListener('touchmove', touchMove, {passive: false});
+                button.addEventListener('touchend', touchEnd);
+                
+                lettersContainer.appendChild(button);
+            });
+        }
+
+        // Выбор буквы при клике
+        function selectLetter(button) {
+            if (selectedLetter) {
+                selectedLetter.classList.remove('dragging');
+            }
+            
+            selectedLetter = button;
+            selectedLetter.classList.add('dragging');
+            
+            // Показываем подсказку
+            feedback.textContent = `Подумай!`;
+            feedback.style.color = 'var(--primary-blue)';
+        }
+
+        // Разместить букву в пропуске
+        function placeLetterInGap(gap) {
+            if (!selectedLetter) return;
+            
+            const selectedLetterChar = selectedLetter.dataset.letter;
+            const correctAnswer = words[currentWordIndex].correct;
+            
+            if (selectedLetterChar === correctAnswer) {
+                // Правильный ответ
+                gap.innerHTML = `<span class="letter-in-gap">${selectedLetter.textContent}</span>`;
+                gap.classList.add('filled');
+                
+                feedback.textContent = `Запомни! Правильно: ${words[currentWordIndex].answer}`;
+                feedback.style.color = 'var(--success-green)';
+                
+                // Увеличиваем счетчик только если не было ошибки в этом слове
+                if (!hasMadeMistake) {
+                    correctAnswers++;
+                    updateCounter();
+                }
+                
+                // Показать кнопку "Следующее слово"
+                nextBtn.style.display = 'flex';
+                
+                // Удалить класс dragging с буквы
+                selectedLetter.classList.remove('dragging');
+                selectedLetter.style.opacity = '0.5';
+                selectedLetter.style.pointerEvents = 'none';
+                selectedLetter = null;
+                
+                // Если это последнее слово, показать результаты
+                if (currentWordIndex === words.length - 1) {
+                    setTimeout(showResults, 1500);
+                }
+            } else {
+                // Неправильный ответ
+                feedback.textContent = `Попробуй еще раз! Буква "${selectedLetter.textContent}" не подходит.`;
+                feedback.style.color = 'var(--error-red)';
+                
+                // Устанавливаем флаг, что была ошибка
+                hasMadeMistake = true;
+                
+                // Вернуть букву на место (убрать выделение)
+                selectedLetter.classList.remove('dragging');
+                selectedLetter = null;
+            }
+        }
+
+        // Функции для перетаскивания
+        function dragStart(e) {
+            isDragging = true;
+            e.dataTransfer.setData('text/plain', e.target.dataset.letter);
+            e.target.classList.add('dragging');
+            selectedLetter = e.target;
+            
+            // Показываем подсказку
+            feedback.textContent = `Подумай!`;
+            feedback.style.color = 'var(--primary-blue)';
+            
+            // Для мобильных устройств
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+            }
+        }
+
+        function dragEnd(e) {
+            isDragging = false;
+            e.target.classList.remove('dragging');
+            
+            // Если буква была перетащена не на пропуск, снимаем выделение
+            if (selectedLetter === e.target) {
+                selectedLetter = null;
+            }
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+
+        function dropLetter(e, gap) {
+            e.preventDefault();
+            
+            if (!selectedLetter) {
+                const letter = e.dataTransfer.getData('text/plain');
+                const button = document.querySelector(`.letter-btn[data-letter="${letter}"]`);
+                if (button) selectedLetter = button;
+            }
+            
+            if (selectedLetter) {
+                placeLetterInGap(gap);
+            }
+        }
+
+        // Функции для сенсорных устройств
+        let touchStartX, touchStartY;
+        let touchTarget = null;
+
+        function touchStart(e) {
+            touchTarget = e.targetTouches[0].target;
+            touchStartX = e.targetTouches[0].clientX;
+            touchStartY = e.targetTouches[0].clientY;
+            
+            // Имитируем начало перетаскивания
+            dragStart(e);
+        }
+
+        function touchMove(e) {
+            if (!isDragging) return;
+            
+            e.preventDefault();
+            const touch = e.targetTouches[0];
+            
+            // Перемещаем элемент (для визуальной обратной связи)
+            if (selectedLetter) {
+                selectedLetter.style.position = 'fixed';
+                selectedLetter.style.left = (touch.clientX - 40) + 'px';
+                selectedLetter.style.top = (touch.clientY - 40) + 'px';
+                selectedLetter.style.zIndex = '1000';
+            }
+        }
+
+        function touchEnd(e) {
+            if (!isDragging) return;
+            
+            const touch = e.changedTouches[0];
+            
+            // Находим элемент под пальцем
+            const elementUnderTouch = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            // Проверяем, является ли элемент пропуском
+            if (elementUnderTouch && elementUnderTouch.classList.contains('gap')) {
+                placeLetterInGap(elementUnderTouch);
+            } else {
+                // Если не на пропуске, возвращаем букву
+                if (selectedLetter) {
+                    selectedLetter.classList.remove('dragging');
+                    selectedLetter.style.position = '';
+                    selectedLetter.style.left = '';
+                    selectedLetter.style.top = '';
+                    selectedLetter.style.zIndex = '';
+                    selectedLetter = null;
+                }
+            }
+            
+            isDragging = false;
+            touchTarget = null;
+        }
+
+        // Обновить счетчик
+        function updateCounter() {
+            counter.textContent = `Верных ответов ${correctAnswers} из ${words.length} слов`;
+        }
+
+        // Показать результаты
+        function showResults() {
+            gameCard.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            // Определяем оценку в зависимости от результата
+            let title, message;
+            
+            if (correctAnswers >= 48) {
+                title = "Отлично!";
+                message = `Молодец! Правило знаешь и применяешь!`;
+            } else if (correctAnswers >= 37) {
+                title = "Хорошо!";
+                message = `Ты хорошо справился с заданием!`;
+            } else if (correctAnswers >= 20) {
+                title = "Надо еще тренироваться!";
+                message = `Повтори правило и попробуй еще раз!`;
+            } else {
+                title = "Не ленись, тренируйся!";
+                message = `Правило проверяемых безударных гласных нужно выучить!`;
+            }
+            
+            finalTitle.textContent = title;
+            finalMessage.innerHTML = `${message}<br><br>Работа выполнена на ${correctAnswers} баллов из 50.`;
+            
+            // Запускаем анимацию звезд
+            createStars();
+        }
+
+        // Создать анимацию звезд
+        function createStars() {
+            starsContainer.innerHTML = '';
+            const starCount = 50;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = ['⭐', '🌟', '✨', '💫', '🦄', '👑'][Math.floor(Math.random() * 6)];
+                
+                // Случайные начальные позиции
+                const startX = Math.random() * window.innerWidth;
+                const startY = Math.random() * window.innerHeight;
+                
+                // Случайные конечные позиции
+                const tx = (Math.random() - 0.5) * 800;
+                const ty = (Math.random() - 0.5) * 800;
+                
+                star.style.left = startX + 'px';
+                star.style.top = startY + 'px';
+                star.style.setProperty('--tx', tx + 'px');
+                star.style.setProperty('--ty', ty + 'px');
+                
+                // Случайная задержка
+                star.style.animationDelay = Math.random() * 1 + 's';
+                
+                starsContainer.appendChild(star);
+            }
+            
+            // Через 3 секунды удаляем звезды
+            setTimeout(() => {
+                starsContainer.innerHTML = '';
+            }, 3000);
+        }
+
+        // Переход к следующему слову
+        nextBtn.addEventListener('click', () => {
+            if (currentWordIndex < words.length - 1) {
+                currentWordIndex++;
+                showWord(currentWordIndex);
+                createLetterButtons();
+                feedback.textContent = '';
+                nextBtn.style.display = 'none';
+                selectedLetter = null;
+            } else {
+                showResults();
+            }
+        });
+
+        // Начать заново
+        restartBtn.addEventListener('click', initGame);
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // Адаптация к изменению размера окна
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 480) {
+                // Дополнительные настройки для мобильных устройств
+                document.querySelectorAll('.letter-btn').forEach(btn => {
+                    btn.style.fontSize = '1.8rem';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
